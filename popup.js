@@ -67,4 +67,29 @@ for (const [id, sel] of [['exportSel', true], ['exportAll', false]]) {
   });
 }
 
+async function refreshShortcut() {
+  const shortcut = $('shortcut');
+  try {
+    const commands = await api.commands.getAll();
+    const command = commands.find((item) => item.name === 'analyze-page');
+    shortcut.textContent = command?.shortcut || t('shortcutUnassigned');
+    shortcut.classList.toggle('unassigned', !command?.shortcut);
+  } catch (e) {
+    shortcut.textContent = t('shortcutUnavailable');
+  }
+}
+
+$('shortcutSettings').addEventListener('click', async () => {
+  try {
+    if (typeof api.commands.openShortcutSettings !== 'function') {
+      status(t('shortcutManual'));
+      return;
+    }
+    await api.commands.openShortcutSettings();
+  } catch (e) {
+    status(t('shortcutManual'));
+  }
+});
+
 load();
+refreshShortcut();

@@ -1,9 +1,30 @@
 import { api, analyzeTab } from './inject.js';
 
-// Raccourci clavier (Alt+Maj+E par défaut)
+// Use the tab supplied by Firefox; tolerate a missing tab argument.
 api.commands.onCommand.addListener(async (command, tab) => {
-  if (command !== 'analyze-page' || !tab || !tab.id) return;
-  try { await analyzeTab(tab.id); } catch (e) { console.warn('Analyse impossible :', e); }
+  if (command !== 'analyze-page') return;
+  let tabId = tab?.id;
+  try {
+    if (!Number.isInteger(tabId)) {
+      const [active] = await api.tabs.query({ active: true, currentWindow: true });
+      tabId = active?.id;
+    }
+    if (!Number.isInteger(tabId)) throw new Error('No active tab');
+    // Make command failures discoverable in the toolbar, not just the console.
+    await api.action.setTitle({ tabId, title: api.i18n.getMessage('statusAnalyzing') }).catch(() => {});
+    await analyzeTab(tabId);
+    await api.action.setTitle({ tabId, title: api.i18n.getMessage('extShortName') }).catch(() => {});
+  } catch (e) {
+    console.warn('Natasha shortcut failed:', e);
+    if (Number.isInteger(tabId)) {
+      const message = api.i18n.getMessage('errGeneric', [String(e?.message ?? e)]);
+      await Promise.allSettled([
+        api.action.setBadgeBackgroundColor({ tabId, color: '#c62828' }),
+        api.action.setBadgeText({ tabId, text: '!' }),
+        api.action.setTitle({ tabId, title: message })
+      ]);
+    }
+  }
 });
 
 // Badge : nombre d'entités trouvées dans l'onglet

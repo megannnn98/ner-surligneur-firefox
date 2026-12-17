@@ -18,3 +18,7 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 #status.err { color: #c62828; }
 .hint { color: var(--muted); font-size: 11.5px; margin: 4px 0 0; }
 kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
+
+.shortcut { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.shortcut button { flex: none; margin-left: auto; padding: 3px 6px; font-size: 11.5px; }
+.shortcut kbd.unassigned { color: #c62828; }

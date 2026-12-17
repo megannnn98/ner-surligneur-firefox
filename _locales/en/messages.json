@@ -63,7 +63,7 @@
     "message": "Export all"
   },
   "popupHint": {
-    "message": "Alt+Shift+E · Local Natasha analysis. Install the Python host first (see README)."
+    "message": "Local Natasha analysis. Install the Python host first (see README)."
   },
   "statusAnalyzing": {
     "message": "Analyzing…"
@@ -196,5 +196,20 @@
   },
   "errPageTooLarge": {
     "message": "This page contains too many text nodes to analyze."
+  },
+  "shortcutLabel": {
+    "message": "Shortcut"
+  },
+  "shortcutUnassigned": {
+    "message": "Not assigned"
+  },
+  "shortcutUnavailable": {
+    "message": "Unavailable"
+  },
+  "shortcutSettings": {
+    "message": "Configure"
+  },
+  "shortcutManual": {
+    "message": "Open about:addons → gear → Manage Extension Shortcuts."
   }
 }

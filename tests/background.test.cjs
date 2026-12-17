@@ -11,7 +11,7 @@ function event() {
     emit(...args) { return listeners.map(fn => fn(...args)); }
   };
 }
-function setup() {
+function setup({ failAnalysis = false } = {}) {
   let connections = 0, port, sent = [];
   const runtime = {
     onMessage: event(),
@@ -26,11 +26,26 @@ function setup() {
       return port;
     }
   };
-  const api = { runtime, commands: { onCommand: event() }, i18n: { getMessage: key => key } };
-  vm.runInNewContext(source, { api, setTimeout, clearTimeout, console });
+  const analyzed = [], badges = [];
+  const api = {
+    runtime, commands: { onCommand: event() }, i18n: { getMessage: key => key },
+    tabs: { query: async () => [{ id: 42 }] },
+    action: {
+      setTitle: async () => {},
+      setBadgeText: async (value) => badges.push(value),
+      setBadgeBackgroundColor: async () => {}
+    }
+  };
+  const analyzeTab = async (id) => {
+    analyzed.push(id);
+    if (failAnalysis) throw new Error('Injection failed');
+  };
+  vm.runInNewContext(source, { api, analyzeTab, setTimeout, clearTimeout, console: { warn() {} } });
   const request = (blocks, sender = { tab: { id: 1 } }) =>
     runtime.onMessage.emit({ type: 'natasha-analyze', blocks }, sender).find(Boolean);
-  return { request, sent, get connections() { return connections; }, get port() { return port; } };
+  return { request, sent, analyzed, badges,
+    command: (name, tab) => api.commands.onCommand.emit(name, tab)[0],
+    get connections() { return connections; }, get port() { return port; } };
 }
 
 test('reuses native host and routes concurrent requests by ID', async () => {
@@ -62,4 +77,29 @@ test('rejects malformed and out-of-limit native requests', async () => {
   assert.equal((await ctx.request(['Москва'], {})).ok, false);
   assert.equal((await ctx.request([false])).ok, false);
   assert.equal(ctx.connections, 0);
+});
+
+test('shortcut uses the provided tab', async () => {
+  const ctx = setup();
+  await ctx.command('analyze-page', { id: 7 });
+  assert.deepEqual(ctx.analyzed, [7]);
+});
+
+test('shortcut falls back to the active tab when Firefox supplies no tab', async () => {
+  const ctx = setup();
+  await ctx.command('analyze-page');
+  assert.deepEqual(ctx.analyzed, [42]);
+});
+
+test('unknown shortcut does not analyze', async () => {
+  const ctx = setup();
+  await ctx.command('unknown', { id: 7 });
+  assert.equal(ctx.analyzed.length, 0);
+});
+
+test('shortcut displays error badge on analysis failure', async () => {
+  const ctx = setup({ failAnalysis: true });
+  await ctx.command('analyze-page', { id: 7 });
+  assert.equal(ctx.badges[0].tabId, 7);
+  assert.equal(ctx.badges[0].text, '!');
 });

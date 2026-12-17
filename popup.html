@@ -37,7 +37,12 @@
   </div>
 
   <p id="status" role="status"></p>
-  <p class="hint" data-i18n="popupHint">Shortcut: Alt+Shift+E · 100% local analysis, nothing is sent to the Internet.</p>
+  <div class="shortcut">
+    <span data-i18n="shortcutLabel">Shortcut</span>
+    <kbd id="shortcut" aria-live="polite">…</kbd>
+    <button id="shortcutSettings" data-i18n="shortcutSettings">Configure</button>
+  </div>
+  <p class="hint" data-i18n="popupHint">100% local analysis.</p>
 
   <script type="module" src="popup.js"></script>
 </body>

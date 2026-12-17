@@ -63,7 +63,7 @@
     "message": "Tout exporter"
   },
   "popupHint": {
-    "message": "Alt+Maj+E · Analyse Natasha locale. Installer d'abord le composant Python (voir README)."
+    "message": "Analyse Natasha locale. Installer d'abord le composant Python (voir README)."
   },
   "statusAnalyzing": {
     "message": "Analyse en cours…"
@@ -196,5 +196,20 @@
   },
   "errPageTooLarge": {
     "message": "Cette page contient trop de nœuds de texte."
+  },
+  "shortcutLabel": {
+    "message": "Raccourci"
+  },
+  "shortcutUnassigned": {
+    "message": "Non attribué"
+  },
+  "shortcutUnavailable": {
+    "message": "Indisponible"
+  },
+  "shortcutSettings": {
+    "message": "Configurer"
+  },
+  "shortcutManual": {
+    "message": "Ouvrir about:addons → roue dentée → Gérer les raccourcis d’extensions."
   }
 }

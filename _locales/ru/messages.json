@@ -63,7 +63,7 @@
     "message": "Экспорт всех"
   },
   "popupHint": {
-    "message": "Alt+Shift+E · Локальный анализ Natasha. Сначала установите Python-компонент (см. README)."
+    "message": "Локальный анализ Natasha. Сначала установите Python-компонент (см. README)."
   },
   "statusAnalyzing": {
     "message": "Анализ Natasha…"
@@ -196,5 +196,20 @@
   },
   "errPageTooLarge": {
     "message": "На странице слишком много текстовых узлов для анализа."
+  },
+  "shortcutLabel": {
+    "message": "Горячая клавиша"
+  },
+  "shortcutUnassigned": {
+    "message": "Не назначена"
+  },
+  "shortcutUnavailable": {
+    "message": "Недоступна"
+  },
+  "shortcutSettings": {
+    "message": "Настроить"
+  },
+  "shortcutManual": {
+    "message": "Откройте about:addons → шестерёнка → Управление сочетаниями клавиш расширений."
   }
 }
