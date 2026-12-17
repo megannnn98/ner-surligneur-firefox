@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "Named Entity Highlighter"
+    "message": "Natasha NER Highlighter"
   },
   "extShortName": {
     "message": "Named entities"
   },
   "extDescription": {
-    "message": "Finds and highlights named entities (people, works, institutions, places, events, dates) on the page and exports them to CSV. 100% local."
+    "message": "Highlights people, organizations and places on the page using local Natasha NLP; exports entities to CSV."
   },
   "cmdAnalyze": {
     "message": "Analyze the current page"
@@ -17,41 +17,17 @@
   "typePersonOne": {
     "message": "Person"
   },
-  "typeWork": {
-    "message": "Works"
-  },
-  "typeWorkOne": {
-    "message": "Work"
-  },
   "typeOrg": {
-    "message": "Institutions"
+    "message": "Organizations"
   },
   "typeOrgOne": {
-    "message": "Institution"
+    "message": "Organization"
   },
   "typePlace": {
     "message": "Places"
   },
   "typePlaceOne": {
     "message": "Place"
-  },
-  "typeEvent": {
-    "message": "Events"
-  },
-  "typeEventOne": {
-    "message": "Event"
-  },
-  "typeDate": {
-    "message": "Dates"
-  },
-  "typeDateOne": {
-    "message": "Date"
-  },
-  "typeOther": {
-    "message": "Other"
-  },
-  "typeOtherOne": {
-    "message": "Other"
   },
   "popupTypesHeading": {
     "message": "Entities to detect"
@@ -87,7 +63,7 @@
     "message": "Export all"
   },
   "popupHint": {
-    "message": "Shortcut: Alt+Shift+E · 100% local analysis, nothing is sent to the Internet."
+    "message": "Alt+Shift+E · Local Natasha analysis. Install the Python host first (see README)."
   },
   "statusAnalyzing": {
     "message": "Analyzing…"
@@ -105,10 +81,10 @@
     "message": "Analyze the page first."
   },
   "errRestricted": {
-    "message": "Chrome does not allow extensions to run on this page (chrome:// pages, Chrome Web Store, etc.)."
+    "message": "Firefox does not allow extensions to run on this page (about: pages, addons.mozilla.org, etc.)."
   },
   "errFile": {
-    "message": "For local files, enable “Allow access to file URLs” in the extension details (chrome://extensions)."
+    "message": "Unable to access this local file."
   },
   "errGeneric": {
     "message": "Error: $1"
@@ -202,5 +178,23 @@
   },
   "filePrefixAll": {
     "message": "entities_all"
+  },
+  "errNative": {
+    "message": "Natasha is unavailable. Install or check the local Python host (see README)."
+  },
+  "errNativeDetails": {
+    "message": "Natasha analysis failed: $1"
+  },
+  "errNativeTimeout": {
+    "message": "Natasha did not respond in time. Check the local Python host."
+  },
+  "errNativeRequest": {
+    "message": "Invalid or oversized Natasha request."
+  },
+  "errPageChanged": {
+    "message": "The page changed during analysis. Rescan to refresh highlights."
+  },
+  "errPageTooLarge": {
+    "message": "This page contains too many text nodes to analyze."
   }
 }

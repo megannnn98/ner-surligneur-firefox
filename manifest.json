@@ -1,28 +1,26 @@
 {
   "manifest_version": 3,
-  "name": "NER_surligneur",
-  "short_name": "NER_hlight",
-  "version": "1.1.0",
-  "description": "Named entities recogition on a webpage, with only local processing and no web connection. Highlighting, selecting and exporting in CSV the entities you choose : people, institutions, events, works, places, dates, other.",
+  "name": "__MSG_extName__",
+  "short_name": "NER Natasha",
+  "version": "1.2.0",
+  "description": "__MSG_extDescription__",
   "default_locale": "en",
   "browser_specific_settings": {
     "gecko": {
-      "id": "pascal.umontreal@gmail.com",
+      "id": "ner-surligneur-natasha@megannnn98.github",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [
           "none"
         ]
       }
-    },
-    "gecko_android": {
-      "strict_min_version": "142.0"
     }
   },
   "permissions": [
     "activeTab",
     "scripting",
-    "storage"
+    "storage",
+    "nativeMessaging"
   ],
   "background": {
     "scripts": [

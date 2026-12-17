@@ -7,12 +7,8 @@ document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el
 
 const TYPES = [
   { id: 'person', msg: 'typePerson', color: '#FFE94D' },
-  { id: 'work', msg: 'typeWork', color: '#FF7BEF' },
   { id: 'org', msg: 'typeOrg', color: '#7EE08A' },
-  { id: 'place', msg: 'typePlace', color: '#8CCBFF' },
-  { id: 'event', msg: 'typeEvent', color: '#FFB35C' },
-  { id: 'date', msg: 'typeDate', color: '#CDBBFF' },
-  { id: 'other', msg: 'typeOther', color: '#D4D4D4' }
+  { id: 'place', msg: 'typePlace', color: '#8CCBFF' }
 ];
 const $ = (id) => document.getElementById(id);
 const status = (msg, err) => { $('status').textContent = msg; $('status').className = err ? 'err' : ''; };
@@ -44,7 +40,7 @@ async function activeTab() {
 }
 function explain(e) {
   const m = String((e && e.message) || e);
-  if (/cannot be scripted|Cannot access|chrome:\/\/|extensions gallery|webstore/i.test(m)) return t('errRestricted');
+  if (/cannot be scripted|Cannot access|chrome:\/\/|about:|addons\.mozilla\.org|extensions gallery|webstore/i.test(m)) return t('errRestricted');
   if (/file:/.test(m)) return t('errFile');
   return t('errGeneric', [m]);
 }

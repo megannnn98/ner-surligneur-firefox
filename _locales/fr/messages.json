@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "Surligneur d'entités nommées"
+    "message": "Surligneur Natasha NER"
   },
   "extShortName": {
     "message": "Entités nommées"
   },
   "extDescription": {
-    "message": "Repère et surligne les entités nommées (personnes, œuvres, institutions, lieux, événements, dates) de la page et les exporte en CSV. 100 % local."
+    "message": "Surligne les personnes, organisations et lieux avec Natasha NLP en local ; export CSV."
   },
   "cmdAnalyze": {
     "message": "Analyser la page en cours"
@@ -17,41 +17,17 @@
   "typePersonOne": {
     "message": "Personne"
   },
-  "typeWork": {
-    "message": "Œuvres"
-  },
-  "typeWorkOne": {
-    "message": "Œuvre"
-  },
   "typeOrg": {
-    "message": "Institutions"
+    "message": "Organisations"
   },
   "typeOrgOne": {
-    "message": "Institution"
+    "message": "Organisation"
   },
   "typePlace": {
     "message": "Lieux"
   },
   "typePlaceOne": {
     "message": "Lieu"
-  },
-  "typeEvent": {
-    "message": "Événements"
-  },
-  "typeEventOne": {
-    "message": "Événement"
-  },
-  "typeDate": {
-    "message": "Dates"
-  },
-  "typeDateOne": {
-    "message": "Date"
-  },
-  "typeOther": {
-    "message": "Autres"
-  },
-  "typeOtherOne": {
-    "message": "Autre"
   },
   "popupTypesHeading": {
     "message": "Entités à repérer"
@@ -87,7 +63,7 @@
     "message": "Tout exporter"
   },
   "popupHint": {
-    "message": "Raccourci : Alt+Maj+E · Analyse 100 % locale, rien n'est envoyé sur Internet."
+    "message": "Alt+Maj+E · Analyse Natasha locale. Installer d'abord le composant Python (voir README)."
   },
   "statusAnalyzing": {
     "message": "Analyse en cours…"
@@ -105,10 +81,10 @@
     "message": "Analysez d'abord la page."
   },
   "errRestricted": {
-    "message": "Chrome interdit aux extensions d'agir sur cette page (pages chrome://, Chrome Web Store, etc.)."
+    "message": "Firefox interdit aux extensions d'agir sur cette page (about:, addons.mozilla.org, etc.)."
   },
   "errFile": {
-    "message": "Pour les fichiers locaux, activez « Autoriser l'accès aux URL de fichier » dans les détails de l'extension (chrome://extensions)."
+    "message": "Impossible d'accéder à ce fichier local."
   },
   "errGeneric": {
     "message": "Erreur : $1"
@@ -202,5 +178,23 @@
   },
   "filePrefixAll": {
     "message": "entites_toutes"
+  },
+  "errNative": {
+    "message": "Natasha est indisponible. Installer ou vérifier le composant Python local (voir README)."
+  },
+  "errNativeDetails": {
+    "message": "Échec de l'analyse Natasha : $1"
+  },
+  "errNativeTimeout": {
+    "message": "Natasha n'a pas répondu à temps. Vérifier le composant Python local."
+  },
+  "errNativeRequest": {
+    "message": "Requête Natasha invalide ou trop volumineuse."
+  },
+  "errPageChanged": {
+    "message": "La page a changé pendant l'analyse. Relancer l'analyse."
+  },
+  "errPageTooLarge": {
+    "message": "Cette page contient trop de nœuds de texte."
   }
 }

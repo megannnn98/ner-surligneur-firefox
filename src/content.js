@@ -18,7 +18,7 @@
   const TYPE_BY_ID = Object.fromEntries(TYPES.map((x) => [x.id, x]));
   const HOST_ID = 'nerx-panel-host';
   const DEFAULTS = {
-    types: { person: true, work: true, org: true, place: true, event: true, date: true, other: false },
+    types: { person: true, org: true, place: true },
     sep: ',',
     showBoxes: true
   };
@@ -87,6 +87,8 @@
   }
   function isHidden(el) {
     if (el.hidden) return true;
+    const style = getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse' || Number(style.opacity) === 0) return true;
     if (typeof el.checkVisibility === 'function' && !el.checkVisibility()) {
       return getComputedStyle(el).display !== 'contents';
     }
@@ -99,12 +101,13 @@
     let nodeCount = 0;
     function walk(el, block) {
       for (let c = el.firstChild; c; c = c.nextSibling) {
+        if (nodeCount >= 60000) throw new Error(t('errPageTooLarge'));
         if (c.nodeType === 3) {
           const v = c.nodeValue;
           if (!v) continue;
-          block.map.push({ node: c, start: block.text.length, len: v.length });
+          block.map.push({ node: c, start: block.text.length, len: v.length, value: v });
           block.text += v;
-          if (++nodeCount > 60000) return;
+          ++nodeCount;
         } else if (c.nodeType === 1) {
           const name = c.localName;
           if (c.id === HOST_ID) continue;
@@ -125,32 +128,6 @@
     }
     walk(rootEl, newBlock(langOf(rootEl)));
     return blocks.filter((b) => /\S/.test(b.text) && b.map.length);
-  }
-
-  /* Données structurées schema.org (JSON-LD) */
-  function schemaHints() {
-    const map = {
-      Person: 'person', Organization: 'org', Corporation: 'org', EducationalOrganization: 'org', CollegeOrUniversity: 'org',
-      Library: 'org', Museum: 'org', GovernmentOrganization: 'org', NewsMediaOrganization: 'org', NGO: 'org', LocalBusiness: 'org',
-      Place: 'place', City: 'place', Country: 'place', State: 'place', AdministrativeArea: 'place', TouristAttraction: 'place',
-      Event: 'event', Festival: 'event', ExhibitionEvent: 'event', SportsEvent: 'event',
-      CreativeWork: 'work', Book: 'work', Movie: 'work', MusicAlbum: 'work', MusicRecording: 'work', Painting: 'work',
-      VisualArtwork: 'work', TVSeries: 'work', Periodical: 'work', Thesis: 'work', Play: 'work', MusicComposition: 'work'
-    };
-    const hints = [];
-    const visit = (o, d) => {
-      if (!o || d > 8) return;
-      if (Array.isArray(o)) { o.forEach((x) => visit(x, d + 1)); return; }
-      if (typeof o !== 'object') return;
-      for (const t of [].concat(o['@type'] || [])) {
-        if (map[t] && typeof o.name === 'string' && o.name.length < 150) hints.push([o.name, map[t]]);
-      }
-      for (const k in o) if (o[k] && typeof o[k] === 'object') visit(o[k], d + 1);
-    };
-    document.querySelectorAll('script[type="application/ld+json"]').forEach((s) => {
-      try { visit(JSON.parse(s.textContent), 0); } catch (e) { /* JSON invalide */ }
-    });
-    return hints;
   }
 
   /* ------------------------------------------------------------------ */
@@ -425,7 +402,7 @@
       else if (act === 'export-sel') exportCSV(true);
       else if (act === 'min') { state.minimized = !state.minimized; root.querySelector('.panel').classList.toggle('min', state.minimized); }
       else if (act === 'close') clearAll();
-      else if (act === 'rescan') run();
+      else if (act === 'rescan') run().catch(() => {});
       else if (act === 'check-all' || act === 'uncheck-all') {
         for (const ent of filteredEntities()) setChecked(ent.key, act === 'check-all');
       }
@@ -452,7 +429,7 @@
 
   function filteredEntities() {
     const f = E.norm(state.filter || '');
-    return visibleEntities().filter((e) => !f || e.key.includes(f));
+    return visibleEntities().filter((e) => !f || E.norm(e.text).includes(f));
   }
 
   function renderTypes() {
@@ -542,12 +519,12 @@
   }
 
   let toastTimer = null;
-  function toast(msg) {
+  function toast(msg, persistent = false) {
     if (!state.root) return;
     const t = state.root.querySelector('.toast');
     t.textContent = msg; t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 4500);
+    if (!persistent) toastTimer = setTimeout(() => t.classList.remove('show'), 4500);
   }
 
   function goTo(ent) {
@@ -584,7 +561,9 @@
     try { const p = api.runtime.sendMessage({ type: 'nerx-count', count }); if (p && p.catch) p.catch(() => {}); } catch (e) { /* hors extension */ }
   }
 
+  let analysisGeneration = 0;
   function clearAll() {
+    ++analysisGeneration;
     clearMarks();
     if (state.host) state.host.remove();
     state.host = null; state.root = null; state.analyzed = false;
@@ -597,23 +576,40 @@
   /* Analyse                                                             */
   /* ------------------------------------------------------------------ */
   async function run() {
+    const generation = ++analysisGeneration;
     const t0 = performance.now();
     state.settings = await loadSettings();
+    if (generation !== analysisGeneration) return { entities: 0, occurrences: 0, ms: 0 };
     const keep = new Set([...state.entities.values()].filter((e) => e.checked).map((e) => e.key));
     clearMarks();
-    const blocks = collectBlocks(document.body || document.documentElement);
-    const occs = E.analyze(blocks, { hints: schemaHints() })
-      .filter((o) => !state.ignored.has(o.key))
-      .map((o) => (state.overrides.has(o.key) ? Object.assign(o, { type: state.overrides.get(o.key) }) : o));
-    applyHighlights(blocks, occs, keep);
-    state.analyzed = true;
-    ensurePanel();
-    applyVisibility();
-    renderPanel();
+    state.analyzed = false;
     notifyCount();
-    const ms = Math.round(performance.now() - t0);
-    toast(t('toastAnalysis', [String(state.entities.size), String(occs.length), String(ms)]));
-    return { entities: visibleEntities().length, occurrences: occs.length, ms };
+    ensurePanel();
+    renderPanel();
+    toast(t('statusAnalyzing'), true);
+    try {
+      const blocks = collectBlocks(document.body || document.documentElement);
+      const occs = (await E.analyze(blocks, () => generation === analysisGeneration))
+        .filter((o) => !state.ignored.has(o.key))
+        .map((o) => (state.overrides.has(o.key) ? Object.assign(o, { type: state.overrides.get(o.key) }) : o));
+      if (generation !== analysisGeneration) return { entities: 0, occurrences: 0, ms: 0 };
+      // Never apply stale offsets after an asynchronously updated DOM.
+      if (blocks.some((b) => b.map.some((m) => !m.node.isConnected || m.node.nodeValue !== m.value))) {
+        throw new Error(t('errPageChanged'));
+      }
+      applyHighlights(blocks, occs, keep);
+      state.analyzed = true;
+      applyVisibility();
+      renderPanel();
+      notifyCount();
+      const ms = Math.round(performance.now() - t0);
+      toast(t('toastAnalysis', [String(state.entities.size), String(occs.length), String(ms)]));
+      return { entities: visibleEntities().length, occurrences: occs.length, ms };
+    } catch (e) {
+      if (generation !== analysisGeneration) return { entities: 0, occurrences: 0, ms: 0 };
+      toast(String(e.message || e), true);
+      throw e;
+    }
   }
 
   window.__NERX__ = { run, clear: clearAll, exportCSV, isActive: () => state.analyzed };

@@ -1,0 +1,200 @@
+{
+  "extName": {
+    "message": "Natasha — подсветка сущностей"
+  },
+  "extShortName": {
+    "message": "Именованные сущности"
+  },
+  "extDescription": {
+    "message": "Подсветка людей, организаций и мест на странице с помощью локальной Natasha; экспорт в CSV."
+  },
+  "cmdAnalyze": {
+    "message": "Анализировать текущую страницу"
+  },
+  "typePerson": {
+    "message": "Люди"
+  },
+  "typePersonOne": {
+    "message": "Человек"
+  },
+  "typeOrg": {
+    "message": "Организации"
+  },
+  "typeOrgOne": {
+    "message": "Организация"
+  },
+  "typePlace": {
+    "message": "Места"
+  },
+  "typePlaceOne": {
+    "message": "Место"
+  },
+  "popupTypesHeading": {
+    "message": "Типы сущностей"
+  },
+  "popupShowBoxes": {
+    "message": "Флажок рядом с каждой сущностью"
+  },
+  "popupSep": {
+    "message": "Разделитель CSV"
+  },
+  "sepComma": {
+    "message": "Запятая ( , )"
+  },
+  "sepSemicolon": {
+    "message": "Точка с запятой ( ; )"
+  },
+  "sepTab": {
+    "message": "Табуляция"
+  },
+  "btnAnalyze": {
+    "message": "Анализировать страницу"
+  },
+  "btnClear": {
+    "message": "Очистить"
+  },
+  "btnExportSel": {
+    "message": "Экспорт выбранных"
+  },
+  "btnExportSelN": {
+    "message": "Экспорт выбранных ($1)"
+  },
+  "btnExportAll": {
+    "message": "Экспорт всех"
+  },
+  "popupHint": {
+    "message": "Alt+Shift+E · Локальный анализ Natasha. Сначала установите Python-компонент (см. README)."
+  },
+  "statusAnalyzing": {
+    "message": "Анализ Natasha…"
+  },
+  "statusResult": {
+    "message": "Сущностей: $1 · упоминаний: $2 · $3 мс"
+  },
+  "statusCleared": {
+    "message": "Подсветка удалена."
+  },
+  "statusExportStarted": {
+    "message": "Экспорт запущен (см. панель на странице)."
+  },
+  "statusAnalyzeFirst": {
+    "message": "Сначала проанализируйте страницу."
+  },
+  "errRestricted": {
+    "message": "Firefox запрещает расширениям работать на этой странице (about:, addons.mozilla.org и др.)."
+  },
+  "errFile": {
+    "message": "Не удалось получить доступ к локальному файлу."
+  },
+  "errGeneric": {
+    "message": "Ошибка: $1"
+  },
+  "panelExportAllTitle": {
+    "message": "Экспортировать все сущности выбранных типов в CSV"
+  },
+  "panelMin": {
+    "message": "Свернуть / развернуть"
+  },
+  "panelClose": {
+    "message": "Закрыть и удалить подсветку"
+  },
+  "panelFilter": {
+    "message": "Фильтр списка…"
+  },
+  "panelCheckAll": {
+    "message": "Выбрать все"
+  },
+  "panelCheckAllTitle": {
+    "message": "Выбрать все сущности из списка"
+  },
+  "panelUncheckAll": {
+    "message": "Снять все"
+  },
+  "panelUncheckAllTitle": {
+    "message": "Снять выбор у всех сущностей из списка"
+  },
+  "panelRescan": {
+    "message": "Повторить"
+  },
+  "panelRescanTitle": {
+    "message": "Повторить анализ, если страница изменилась"
+  },
+  "panelExportSelTitle": {
+    "message": "Экспортировать выбранные сущности в CSV"
+  },
+  "panelSelected": {
+    "message": "Выбрано $1 из $2"
+  },
+  "panelEmptyFilter": {
+    "message": "Нет сущностей, соответствующих фильтру."
+  },
+  "panelEmptyPage": {
+    "message": "На странице не найдено сущностей."
+  },
+  "rowCheckTitle": {
+    "message": "Выбрать для экспорта"
+  },
+  "rowNameTitle": {
+    "message": "Показать на странице (следующее нажатие — следующее упоминание)"
+  },
+  "rowSelectTitle": {
+    "message": "Исправить тип или игнорировать сущность"
+  },
+  "rowIgnore": {
+    "message": "✕ Игнорировать"
+  },
+  "boxTitle": {
+    "message": "Выбрать «$1» ($2) для экспорта"
+  },
+  "toastNoneChecked": {
+    "message": "Нет выбранных сущностей. Выберите их на странице или в списке."
+  },
+  "toastNone": {
+    "message": "Нет сущностей для экспорта."
+  },
+  "toastExported": {
+    "message": "Сущностей экспортировано: $1 → $2"
+  },
+  "toastOccurrence": {
+    "message": "«$1»: упоминание $2 из $3"
+  },
+  "toastAnalysis": {
+    "message": "Уникальных сущностей: $1, упоминаний: $2 ($3 мс)"
+  },
+  "csvEntity": {
+    "message": "Сущность"
+  },
+  "csvType": {
+    "message": "Тип"
+  },
+  "csvOccurrences": {
+    "message": "Упоминания"
+  },
+  "csvPage": {
+    "message": "Страница"
+  },
+  "filePrefixSel": {
+    "message": "entities_selection"
+  },
+  "filePrefixAll": {
+    "message": "entities_all"
+  },
+  "errNative": {
+    "message": "Natasha недоступна. Установите или проверьте локальный Python-компонент (см. README)."
+  },
+  "errNativeDetails": {
+    "message": "Ошибка анализа Natasha: $1"
+  },
+  "errNativeTimeout": {
+    "message": "Natasha не ответила вовремя. Проверьте локальный Python-компонент."
+  },
+  "errNativeRequest": {
+    "message": "Некорректный или слишком большой запрос Natasha."
+  },
+  "errPageChanged": {
+    "message": "Страница изменилась во время анализа. Запустите анализ повторно."
+  },
+  "errPageTooLarge": {
+    "message": "На странице слишком много текстовых узлов для анализа."
+  }
+}

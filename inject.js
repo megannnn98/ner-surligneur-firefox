@@ -3,7 +3,7 @@ export const api = globalThis.browser ?? globalThis.chrome;
 
 // Injection du moteur et du script de contenu dans l'onglet, puis lancement de l'analyse.
 export const DEFAULTS = {
-  types: { person: true, work: true, org: true, place: true, event: true, date: true, other: false },
+  types: { person: true, org: true, place: true },
   sep: ',',
   showBoxes: true
 };
@@ -15,7 +15,7 @@ async function ensureLoaded(tabId) {
   if (!loaded) {
     await api.scripting.insertCSS({ target: { tabId }, files: ['src/content.css'] });
     await api.scripting.executeScript({
-      target: { tabId }, files: ['src/data.js', 'src/ner-engine.js', 'src/content.js']
+      target: { tabId }, files: ['src/ner-engine.js', 'src/content.js']
     });
   }
 }

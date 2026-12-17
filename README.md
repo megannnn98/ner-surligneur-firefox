@@ -1,54 +1,82 @@
-# Named Entity Highlighter — Firefox extension
+# Natasha NER Highlighter для Firefox
 
-Finds the named entities on the open page, highlights them by colour, adds a checkbox after each one and
-exports the selection (or everything) to CSV. **100% local analysis**: no text is ever sent to the Internet.
-(Documentation en français : `LISEZMOI.md`.)
+Форк [NER_surligneur](https://github.com/pmartinolli/ner-surligneur-firefox) для анализа русскоязычных страниц с помощью [Natasha](https://github.com/natasha/natasha).
 
-| Colour | Type |
-|---|---|
-| Yellow | People |
-| Fuchsia | Works (books, films, paintings, albums…) |
-| Green | Institutions / organisations |
-| Blue | Places |
-| Orange | Events |
-| Lavender | Dates |
-| Grey | Other proper nouns (off by default) |
+Выделяет именованные сущности на всей текущей веб-странице, показывает список и поддерживает экспорт в CSV. Обработка выполняется на вашем компьютере. Текст не отправляется в Интернет.
 
-## Interface language
+| Цвет | Тип Natasha | Сущность |
+|---|---|---|
+| Жёлтый | PER | Люди |
+| Зелёный | ORG | Организации |
+| Голубой | LOC | Места |
 
-The interface follows Firefox's UI language: **French** if Firefox is in French, **English** otherwise.
-Strings live in `_locales/<lang>/messages.json`; to add a language, copy `_locales/en` to the language
-code (e.g. `_locales/es`) and translate the `message` values. Entity detection is multilingual
-regardless of the interface language.
+## Установка на Linux (включая Arch)
 
-## Installation in Firefox (140 or later)
+Требуется обычная настольная версия Firefox 140+ (не Flatpak/Snap), Python 3.12 или uv.
 
-- **Permanent install**: https://addons.mozilla.org/fr/firefox/addon/ner_surligneur/
-- Shortcut: Alt+Shift+E (change it in `about:addons` → gear → **Manage Extension Shortcuts**).
+    sudo pacman -S uv
+    git clone https://github.com/megannnn98/ner-surligneur-firefox.git
+    cd ner-surligneur-firefox
+    bash native/install-linux.sh
 
-## Usage
+Скрипт создаёт отдельное виртуальное окружение, устанавливает Natasha, проверяет модель и регистрирует Native Messaging host только для текущего пользователя. Интернет нужен для первичной загрузки зависимостей.
 
-- **Settings** (click the icon): entity types to detect, CSV separator, show/hide checkboxes.
-- **Analyze**: *Analyze this page* button or **Alt+Shift+E**.
-- **In the page**: each highlighted entity is followed by a checkbox; checking one occurrence checks
-  every occurrence of the same entity.
-- **Floating panel** (drag it by its header): **Export all** (top right), **Export selection** (bottom),
-  per-type toggles with counts, a filterable list (click a name to scroll to it; use the menu to
-  **correct the type** or **ignore** an entity), and **Rescan** for dynamic pages.
+1. Откройте Firefox и перейдите на `about:debugging#/runtime/this-firefox`.
+2. Нажмите **Загрузить временное дополнение** (Load Temporary Add-on).
+3. Укажите `manifest.json` из корня репозитория.
+4. Откройте новостную страницу и нажмите **Alt+Shift+E** либо кнопку **Анализировать страницу** в меню расширения.
 
-The CSV (UTF-8 with BOM) contains `Entity, Type, Occurrences, Page`.
+Временно загруженное расширение удаляется при перезапуске Firefox. Для постоянной установки в обычный Firefox необходима подпись Mozilla. Модифицированный форк пока не опубликован в Firefox Add-ons.
 
-## How detection works
+Сборка неподписанного XPI:
 
-Rule- and dictionary-based NER, no machine learning: capitalised word sequences with name particles,
-multilingual trigger words (University, Museum, Festival, street, lake…), titles (Dr, Mrs, president…),
-first-name and place gazetteers, initials, acronyms, quotation marks and `<cite>`/`<i>`/`<em>`, context
-(“the novel X”, “X (1802–1885)”), page-level consistency, CJK word segmentation and the page's
-schema.org data. All word lists are in `src/data.js`.
+    python3 scripts/package-extension.py
 
-Permissions: `activeTab`, `scripting`, `storage` only — the extension acts only on the tab where you
-trigger it.
+Результат: `dist/ner-surligneur-natasha.xpi`. Подписывайте через Mozilla перед распространением.
+
+## Как пользоваться
+
+- Анализируется текст видимой страницы по блокам; анализ выделенного фрагмента не предусмотрен.
+- Панель показывает найденные сущности и количество упоминаний.
+- Можно скрывать типы, выбирать конкретные сущности для CSV, переходить к упоминаниям, менять тип и игнорировать ошибочные результаты.
+- При изменении страницы запустите **Повторить**. Если DOM изменился во время анализа, подсветка не применяется по устаревшим индексам.
+- Язык интерфейса определяется языком Firefox: русский, английский, французский.
+
+## Архитектура
+
+```mermaid
+flowchart LR
+    A[Блоки страницы] --> B[Адаптер WebExtension]
+    B --> C[Background]
+    C -->|Native Messaging| D[Python host]
+    D --> E[Natasha NER]
+    E --> D
+    D -->|PER ORG LOC и UTF-16 offsets| C
+    C --> B
+    B --> F[Подсветка и CSV]
+```
+
+Модель загружается при первом запросе и повторно используется, пока открыто соединение. Текст страницы передаётся порциями только процессу, зарегистрированному для идентификатора этого расширения. HTTP-сервис, API-ключи, удалённые серверы не используются.
+
+Natasha NER распознаёт три класса; исходные дополнительные эвристические типы (произведения, события, даты и прочее) в этом форке не используются. Формы, поля ввода, редактируемые элементы и скрытые блоки исходный сборщик пропускает. Очень длинные блоки делятся на части, поэтому сущность на стыке частей может быть пропущена. Упоминания группируются по текстовой форме, а не по лемме; падежные формы могут быть раздельными. Качество распознавания зависит от модели.
+
+## Проверки
+
+    node --test tests/*.test.cjs
+    python3 -m unittest discover -s tests -v
+
+Проверки Native Messaging используют тестовый анализатор. Если установлена Natasha, запускается и smoke-тест настоящей модели. После установки хоста его можно проверить отдельно:
+
+    ~/.local/share/ner-surligneur-natasha/venv/bin/python \
+      ~/.local/share/ner-surligneur-natasha/host.py --self-test
+
+## Удаление локального компонента
+
+Удалите только файлы, созданные установщиком:
+
+    rm ~/.mozilla/native-messaging-hosts/ner_surligneur_natasha.json
+    rm -r ~/.local/share/ner-surligneur-natasha
 
 ## License
 
-GPL-3.0-or-later. Author: Pascal Martinolli (specifications); code generated with Claude.
+GPL-3.0-or-later. Original project and UI by Pascal Martinolli. This fork preserves the original license and attribution.
